@@ -2,14 +2,14 @@
 
 This code uses live server-side requests only; it has no fixture fallback.
 
-| Purpose | Method and route | Code mapping |
-|---|---|---|
-| Obtain a Control Room token | `POST /v2/authentication` | Sends server-side `username` with `apiKey` (preferred) or `password`, then reads `token` or `jwtToken`; alternatively uses configured OAuth bearer token. |
-| Discover queues | `POST /v3/wlm/queues/list` | Sends filter, ascending ID sort and page controls; maps `list[].id` and `list[].name`. |
-| List queue items | `POST /v3/wlm/queues/{id}/workitems/list` | Paginates with `page.offset`/`page.length` and filters by `automationId` locally when process ID is entered. |
-| Execution detail (available adapter helper) | `GET /v3/activity/execution/{id}` | Can supply supplemental execution detail; no item-to-execution association is assumed. |
+| Purpose                                     | Method and route                          | Code mapping                                                                                                                                                                            |
+| ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Obtain a Control Room token                 | `POST /v2/authentication`                 | Sends server-side `username` with `apiKey` (preferred) or `password`, then reads `token` or `jwtToken`; alternatively uses configured OAuth bearer token.                               |
+| Discover queues                             | `POST /v3/wlm/queues/list`                | Sends the tenant-tested minimal filter `{ operator: "NONE", operands: [] }` and page controls; maps `list[].id` and `list[].name`.                                                      |
+| List queue items                            | `POST /v3/wlm/queues/{id}/workitems/list` | Sends the tenant-confirmed `{ filter: { operator: "NONE", operands: [] }, page: { offset, length } }` body; paginates and filters by `automationId` locally when process ID is entered. |
+| Execution detail (available adapter helper) | `GET /v3/activity/execution/{id}`         | Can supply supplemental execution detail; no item-to-execution association is assumed.                                                                                                  |
 
-Work-item fields map from the documented response names: `createdOn` (displayed as Added to queue), `startTime`, `endTime`, `totalPausedTime`, `automationId`, `queueId`, `id`, and `status`. Queue wait is `startTime - createdOn`; processing duration is `endTime - startTime`; total wall-clock duration is `endTime - createdOn`. Missing fields remain unavailable. The WLM list example confirming these fields is in older Enterprise documentation, so the target A360 Swagger remains the source of truth for the target release. API request bodies in code use the WLM list filter/sort/page shape; tenant error responses will be surfaced as sanitized HTTP errors.
+Work-item fields map from the documented response names: `createdOn` (displayed as Added to queue), `startTime`, `endTime`, `totalPausedTime`, `automationId`, `queueId`, `id`, and `status`. Queue wait is `startTime - createdOn`; processing duration is `endTime - startTime`; total wall-clock duration is `endTime - createdOn`. Missing fields remain unavailable. The WLM list example confirming these fields is in older Enterprise documentation, so the target A360 Swagger remains the source of truth for the target release. Queue-list and work-item request bodies use the minimal filter shape confirmed in the target tenant.
 
 ## Limits and caveats
 

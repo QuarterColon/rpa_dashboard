@@ -25,3 +25,16 @@ See `.env.example`. Set `A360_BASE_URL` and `A360_WLM_VERSION`. Set either `A360
 The app calls `POST /v2/authentication`, `POST /v3/wlm/queues/list`, and `POST /v3/wlm/queues/{id}/workitems/list`. Lifecycle fields map from `createdOn`, `startTime`, `endTime`, and `totalPausedTime`. API credentials and request success have not been verified against your Control Room from this workspace. See [docs/a360-api-mapping.md](docs/a360-api-mapping.md).
 
 Further setup, retention and operational guidance: [implementation plan](docs/implementation-plan.md), [data dictionary](docs/data-dictionary.md), [deployment](docs/deployment.md), [operations runbook](docs/operations-runbook.md).
+
+## Troubleshooting the live connection
+
+The Control Room API calls run on the Next.js server. When running `npm run dev`, watch that terminal for `[A360]` lines showing the endpoint, HTTP status, and duration. Network failures include the endpoint and a safe hint (such as DNS failure, refused connection, timeout, or certificate validation); credentials and tokens are never logged. The dashboard also displays the failing host and endpoint. Browser DevTools shows requests to this app, not its server-to-server calls to A360.
+
+If the error is `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, Node.js does not trust the certificate chain presented by the Control Room or a corporate TLS inspection proxy. Ask IT for the approved root/intermediate CA certificate in PEM format, then set Node's extra CA file **before** starting Next.js in PowerShell:
+
+```powershell
+$env:NODE_EXTRA_CA_CERTS = 'C:\certs\company-root-ca.pem'
+npm run dev
+```
+
+Restart the server after changing this setting. Do not disable TLS certificate verification.
